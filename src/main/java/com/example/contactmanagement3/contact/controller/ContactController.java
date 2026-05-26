@@ -1,0 +1,33 @@
+package com.example.contactmanagement3.contact.controller;
+
+import com.example.contactmanagement3.contact.dto.ContactResponse;
+import com.example.contactmanagement3.contact.dto.CreateContactRequest;
+import com.example.contactmanagement3.contact.service.ContactService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+
+@RestController
+@RequestMapping("/api/contacts")
+@RequiredArgsConstructor
+public class ContactController {
+
+    private final ContactService contactService;
+
+    @PostMapping
+    public ResponseEntity<ContactResponse> create(@Valid @RequestBody CreateContactRequest request) {
+        ContactResponse response = contactService.create(request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.getId())
+                .toUri();
+        return ResponseEntity.created(location).body(response);
+    }
+}
