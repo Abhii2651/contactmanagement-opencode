@@ -4,6 +4,7 @@ import com.example.contactmanagement3.contact.dto.ContactResponse;
 import com.example.contactmanagement3.contact.dto.CreateContactRequest;
 import com.example.contactmanagement3.contact.dto.CreateEmailRequest;
 import com.example.contactmanagement3.contact.dto.CreatePhoneNumberRequest;
+import com.example.contactmanagement3.contact.exception.ContactNotFoundException;
 import com.example.contactmanagement3.contact.model.Contact;
 import com.example.contactmanagement3.contact.model.Tag;
 import com.example.contactmanagement3.contact.repository.ContactRepository;
@@ -15,7 +16,9 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -29,6 +32,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ContactServiceTest {
@@ -164,5 +168,54 @@ class ContactServiceTest {
         assertThat(ids).doesNotHaveDuplicates();
 
         executor.shutdown();
+    }
+
+    // ── findById ────────────────────────────────
+
+    @Test
+    void findById_existingId_returnsContactResponse() {
+        UUID id = UUID.randomUUID();
+        Contact contact = Contact.create("Alice", "Smith", null, null);
+        when(contactRepository.findById(id)).thenReturn(Optional.of(contact));
+
+        ContactResponse result = contactService.findById(id);
+
+        assertThat(result.getFirstName()).isEqualTo("Alice");
+        assertThat(result.getLastName()).isEqualTo("Smith");
+        verify(contactRepository).findById(id);
+    }
+
+    @Test
+    void findById_nonExistentId_throwsContactNotFoundException() {
+        UUID id = UUID.randomUUID();
+        when(contactRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> contactService.findById(id))
+                .isInstanceOf(ContactNotFoundException.class)
+                .hasMessageContaining(id.toString());
+    }
+
+    // ── findAll ────────────────────────────────
+
+    @Test
+    void findAll_multipleContacts_returnsAll() {
+        Contact alice = Contact.create("Alice", "Smith", null, null);
+        Contact bob = Contact.create("Bob", "Jones", null, null);
+        when(contactRepository.findAll()).thenReturn(List.of(alice, bob));
+
+        List<ContactResponse> result = contactService.findAll();
+
+        assertThat(result).hasSize(2);
+        assertThat(result).extracting(ContactResponse::getFirstName)
+                .containsExactly("Alice", "Bob");
+    }
+
+    @Test
+    void findAll_emptyRepository_returnsEmptyList() {
+        when(contactRepository.findAll()).thenReturn(List.of());
+
+        List<ContactResponse> result = contactService.findAll();
+
+        assertThat(result).isEmpty();
     }
 }

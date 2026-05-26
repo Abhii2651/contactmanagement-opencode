@@ -3,6 +3,7 @@ package com.example.contactmanagement3.contact.controller;
 import com.example.contactmanagement3.contact.dto.ContactResponse;
 import com.example.contactmanagement3.contact.dto.EmailResponse;
 import com.example.contactmanagement3.contact.dto.PhoneNumberResponse;
+import com.example.contactmanagement3.contact.exception.ContactNotFoundException;
 import com.example.contactmanagement3.contact.model.Tag;
 import com.example.contactmanagement3.contact.service.ContactService;
 
@@ -18,6 +19,7 @@ import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -104,5 +106,65 @@ class ContactControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    // ── GET /api/contacts/{id} ─────────────────
+
+    @Test
+    void getById_existingContact_returns200() throws Exception {
+        UUID contactId = UUID.randomUUID();
+        ContactResponse response = ContactResponse.builder()
+                .id(contactId)
+                .firstName("Alice")
+                .lastName("Smith")
+                .phoneNumbers(List.of())
+                .emails(List.of())
+                .build();
+
+        when(contactService.findById(contactId)).thenReturn(response);
+
+        mockMvc.perform(get("/api/contacts/{id}", contactId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(contactId.toString()))
+                .andExpect(jsonPath("$.firstName").value("Alice"))
+                .andExpect(jsonPath("$.lastName").value("Smith"));
+    }
+
+    @Test
+    void getById_nonExistentContact_returns404() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(contactService.findById(id)).thenThrow(new ContactNotFoundException(id));
+
+        mockMvc.perform(get("/api/contacts/{id}", id))
+                .andExpect(status().isNotFound());
+    }
+
+    // ── GET /api/contacts ──────────────────────
+
+    @Test
+    void getAll_multipleContacts_returns200WithList() throws Exception {
+        ContactResponse alice = ContactResponse.builder()
+                .id(UUID.randomUUID()).firstName("Alice").lastName("Smith")
+                .phoneNumbers(List.of()).emails(List.of()).build();
+        ContactResponse bob = ContactResponse.builder()
+                .id(UUID.randomUUID()).firstName("Bob").lastName("Jones")
+                .phoneNumbers(List.of()).emails(List.of()).build();
+
+        when(contactService.findAll()).thenReturn(List.of(alice, bob));
+
+        mockMvc.perform(get("/api/contacts"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].firstName").value("Alice"))
+                .andExpect(jsonPath("$[1].firstName").value("Bob"));
+    }
+
+    @Test
+    void getAll_emptyRepository_returns200WithEmptyList() throws Exception {
+        when(contactService.findAll()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/contacts"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }

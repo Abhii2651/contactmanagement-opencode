@@ -2,6 +2,7 @@ package com.example.contactmanagement3.contact.service;
 
 import com.example.contactmanagement3.contact.dto.ContactResponse;
 import com.example.contactmanagement3.contact.dto.CreateContactRequest;
+import com.example.contactmanagement3.contact.exception.ContactNotFoundException;
 import com.example.contactmanagement3.contact.model.Contact;
 import com.example.contactmanagement3.contact.model.Email;
 import com.example.contactmanagement3.contact.model.PhoneNumber;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -34,5 +36,17 @@ public class ContactService {
         Contact contact = Contact.create(request.getFirstName(), request.getLastName(), phoneNumbers, emails);
         Contact saved = contactRepository.save(contact);
         return ContactResponse.from(saved);
+    }
+
+    public ContactResponse findById(UUID id) {
+        return contactRepository.findById(id)
+                .map(ContactResponse::from)
+                .orElseThrow(() -> new ContactNotFoundException(id));
+    }
+
+    public List<ContactResponse> findAll() {
+        return contactRepository.findAll().stream()
+                .map(ContactResponse::from)
+                .toList();
     }
 }
