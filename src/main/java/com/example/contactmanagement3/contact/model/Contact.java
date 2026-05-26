@@ -9,10 +9,10 @@ import java.util.UUID;
 public class Contact {
 
     private final UUID id;
-    private final String firstName;
-    private final String lastName;
-    private final List<PhoneNumber> phoneNumbers;
-    private final List<Email> emails;
+    private String firstName;
+    private String lastName;
+    private List<PhoneNumber> phoneNumbers;
+    private List<Email> emails;
 
     private Contact(UUID id, String firstName, String lastName,
                     List<PhoneNumber> phoneNumbers, List<Email> emails) {
@@ -54,5 +54,27 @@ public class Contact {
 
     public List<Email> getEmails() {
         return Collections.unmodifiableList(emails);
+    }
+
+    public void setFirstName(String firstName) {
+        if (firstName == null || firstName.isBlank()) {
+            throw new IllegalArgumentException("firstName must not be null or blank");
+        }
+        this.firstName = firstName;
+    }
+
+    public void setLastName(String lastName) {
+        if (lastName == null || lastName.isBlank()) {
+            throw new IllegalArgumentException("lastName must not be null or blank");
+        }
+        this.lastName = lastName;
+    }
+
+    public void setPhoneNumbers(List<PhoneNumber> phoneNumbers) {
+        this.phoneNumbers = new ArrayList<>(phoneNumbers != null ? phoneNumbers : Collections.emptyList());
+    }
+
+    public void setEmails(List<Email> emails) {
+        this.emails = new ArrayList<>(emails != null ? emails : Collections.emptyList());
     }
 }
