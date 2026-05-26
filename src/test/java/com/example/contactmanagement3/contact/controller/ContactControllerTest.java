@@ -18,8 +18,10 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -166,5 +168,92 @@ class ContactControllerTest {
         mockMvc.perform(get("/api/contacts"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    // ── PATCH /api/contacts/{id} ──────────────
+
+    @Test
+    void update_partialFields_returns200() throws Exception {
+        UUID contactId = UUID.randomUUID();
+        ContactResponse response = ContactResponse.builder()
+                .id(contactId)
+                .firstName("Alice")
+                .lastName("Smith")
+                .phoneNumbers(List.of())
+                .emails(List.of())
+                .build();
+
+        when(contactService.update(eq(contactId), any())).thenReturn(response);
+
+        mockMvc.perform(patch("/api/contacts/{id}", contactId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"firstName": "Alice"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(contactId.toString()))
+                .andExpect(jsonPath("$.firstName").value("Alice"))
+                .andExpect(jsonPath("$.lastName").value("Smith"));
+    }
+
+    @Test
+    void update_allFields_returns200() throws Exception {
+        UUID contactId = UUID.randomUUID();
+        PhoneNumberResponse pnResp = PhoneNumberResponse.builder()
+                .id(UUID.randomUUID()).value("+1-555-0100").tag(Tag.WORK).build();
+        EmailResponse emailResp = EmailResponse.builder()
+                .id(UUID.randomUUID()).value("alice@example.com").tag(Tag.PERSONAL).build();
+        ContactResponse response = ContactResponse.builder()
+                .id(contactId)
+                .firstName("Alice")
+                .lastName("Smith")
+                .phoneNumbers(List.of(pnResp))
+                .emails(List.of(emailResp))
+                .build();
+
+        when(contactService.update(eq(contactId), any())).thenReturn(response);
+
+        mockMvc.perform(patch("/api/contacts/{id}", contactId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "firstName": "Alice",
+                                    "lastName": "Smith",
+                                    "phoneNumbers": [{"value": "+1-555-0100", "tag": "WORK"}],
+                                    "emails": [{"value": "alice@example.com", "tag": "PERSONAL"}]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(contactId.toString()))
+                .andExpect(jsonPath("$.firstName").value("Alice"))
+                .andExpect(jsonPath("$.lastName").value("Smith"))
+                .andExpect(jsonPath("$.phoneNumbers[0].value").value("+1-555-0100"))
+                .andExpect(jsonPath("$.emails[0].value").value("alice@example.com"));
+    }
+
+    @Test
+    void update_nonExistentId_returns404() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(contactService.update(eq(id), any())).thenThrow(new ContactNotFoundException(id));
+
+        mockMvc.perform(patch("/api/contacts/{id}", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(""" 
+                                {"firstName": "Alice"}
+                                """))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void update_blankFirstName_returns400() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(contactService.update(eq(id), any())).thenThrow(new IllegalArgumentException("firstName must not be null or blank"));
+
+        mockMvc.perform(patch("/api/contacts/{id}", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"firstName": " "}
+                                """))
+                .andExpect(status().isBadRequest());
     }
 }

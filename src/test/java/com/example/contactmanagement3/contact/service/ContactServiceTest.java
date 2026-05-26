@@ -4,6 +4,7 @@ import com.example.contactmanagement3.contact.dto.ContactResponse;
 import com.example.contactmanagement3.contact.dto.CreateContactRequest;
 import com.example.contactmanagement3.contact.dto.CreateEmailRequest;
 import com.example.contactmanagement3.contact.dto.CreatePhoneNumberRequest;
+import com.example.contactmanagement3.contact.dto.UpdateContactRequest;
 import com.example.contactmanagement3.contact.exception.ContactNotFoundException;
 import com.example.contactmanagement3.contact.model.Contact;
 import com.example.contactmanagement3.contact.model.Tag;
@@ -217,5 +218,81 @@ class ContactServiceTest {
         List<ContactResponse> result = contactService.findAll();
 
         assertThat(result).isEmpty();
+    }
+
+    // ── update ────────────────────────────────
+
+    @Test
+    void update_partialFields_updatesOnlyProvidedFields() {
+        UUID id = UUID.randomUUID();
+        Contact existing = Contact.create("Alice", "Smith", null, null);
+        when(contactRepository.findById(id)).thenReturn(Optional.of(existing));
+        when(contactRepository.save(existing)).thenReturn(existing);
+
+        UpdateContactRequest request = new UpdateContactRequest();
+        request.setFirstName("AliceUpdated");
+
+        ContactResponse result = contactService.update(id, request);
+
+        assertThat(result.getFirstName()).isEqualTo("AliceUpdated");
+        assertThat(result.getLastName()).isEqualTo("Smith");
+        verify(contactRepository).save(existing);
+    }
+
+    @Test
+    void update_allFields_replacesAllFields() {
+        UUID id = UUID.randomUUID();
+        Contact existing = Contact.create("Alice", "Smith", null, null);
+        when(contactRepository.findById(id)).thenReturn(Optional.of(existing));
+        when(contactRepository.save(existing)).thenReturn(existing);
+
+        UpdateContactRequest request = new UpdateContactRequest();
+        request.setFirstName("Bob");
+        request.setLastName("Jones");
+        CreatePhoneNumberRequest pnReq = new CreatePhoneNumberRequest();
+        pnReq.setValue("+1-555-0200");
+        pnReq.setTag(Tag.WORK);
+        request.setPhoneNumbers(List.of(pnReq));
+        CreateEmailRequest emailReq = new CreateEmailRequest();
+        emailReq.setValue("bob@example.com");
+        emailReq.setTag(Tag.PERSONAL);
+        request.setEmails(List.of(emailReq));
+
+        ContactResponse result = contactService.update(id, request);
+
+        assertThat(result.getFirstName()).isEqualTo("Bob");
+        assertThat(result.getLastName()).isEqualTo("Jones");
+        assertThat(result.getPhoneNumbers()).hasSize(1);
+        assertThat(result.getPhoneNumbers().get(0).getValue()).isEqualTo("+1-555-0200");
+        assertThat(result.getEmails()).hasSize(1);
+        assertThat(result.getEmails().get(0).getValue()).isEqualTo("bob@example.com");
+        verify(contactRepository).save(existing);
+    }
+
+    @Test
+    void update_nonExistentId_throwsContactNotFoundException() {
+        UUID id = UUID.randomUUID();
+        when(contactRepository.findById(id)).thenReturn(Optional.empty());
+
+        UpdateContactRequest request = new UpdateContactRequest();
+        request.setFirstName("Alice");
+
+        assertThatThrownBy(() -> contactService.update(id, request))
+                .isInstanceOf(ContactNotFoundException.class)
+                .hasMessageContaining(id.toString());
+    }
+
+    @Test
+    void update_blankFirstName_throwsIllegalArgument() {
+        UUID id = UUID.randomUUID();
+        Contact existing = Contact.create("Alice", "Smith", null, null);
+        when(contactRepository.findById(id)).thenReturn(Optional.of(existing));
+
+        UpdateContactRequest request = new UpdateContactRequest();
+        request.setFirstName("  ");
+
+        assertThatThrownBy(() -> contactService.update(id, request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("firstName must not be null or blank");
     }
 }
