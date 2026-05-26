@@ -16,10 +16,11 @@ public class Email {
     }
 
     public static Email of(String value, Tag tag) {
-        Objects.requireNonNull(value, "email value must not be null");
-        Objects.requireNonNull(tag, "tag must not be null");
-        if (value.isBlank()) {
-            throw new IllegalArgumentException("email value must not be blank");
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("email value must not be null or blank");
+        }
+        if (tag == null) {
+            throw new IllegalArgumentException("tag must not be null");
         }
         return new Email(UUID.randomUUID(), value, tag);
     }

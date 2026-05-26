@@ -25,13 +25,11 @@ public class Contact {
 
     public static Contact create(String firstName, String lastName,
                                  List<PhoneNumber> phoneNumbers, List<Email> emails) {
-        Objects.requireNonNull(firstName, "firstName must not be null");
-        Objects.requireNonNull(lastName, "lastName must not be null");
-        if (firstName.isBlank()) {
-            throw new IllegalArgumentException("firstName must not be blank");
+        if (firstName == null || firstName.isBlank()) {
+            throw new IllegalArgumentException("firstName must not be null or blank");
         }
-        if (lastName.isBlank()) {
-            throw new IllegalArgumentException("lastName must not be blank");
+        if (lastName == null || lastName.isBlank()) {
+            throw new IllegalArgumentException("lastName must not be null or blank");
         }
         List<PhoneNumber> pn = phoneNumbers == null ? Collections.emptyList() : phoneNumbers;
         List<Email> em = emails == null ? Collections.emptyList() : emails;
