@@ -18,7 +18,9 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -166,5 +168,24 @@ class ContactControllerTest {
         mockMvc.perform(get("/api/contacts"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    // ── DELETE /api/contacts/{id} ───────────────
+
+    @Test
+    void deleteById_existingContact_returns204() throws Exception {
+        UUID id = UUID.randomUUID();
+
+        mockMvc.perform(delete("/api/contacts/{id}", id))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void deleteById_nonExistentContact_returns404() throws Exception {
+        UUID id = UUID.randomUUID();
+        doThrow(new ContactNotFoundException(id)).when(contactService).deleteById(id);
+
+        mockMvc.perform(delete("/api/contacts/{id}", id))
+                .andExpect(status().isNotFound());
     }
 }

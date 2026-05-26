@@ -25,4 +25,8 @@ public class ContactRepository {
     public Collection<Contact> findAll() {
         return store.values();
     }
+
+    public void deleteById(UUID id) {
+        store.remove(id);
+    }
 }

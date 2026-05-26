@@ -33,6 +33,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
 class ContactServiceTest {
@@ -217,5 +218,29 @@ class ContactServiceTest {
         List<ContactResponse> result = contactService.findAll();
 
         assertThat(result).isEmpty();
+    }
+
+    // ── deleteById ──────────────────────────────
+
+    @Test
+    void deleteById_existingId_deletesAndVerifies() {
+        Contact contact = Contact.create("Alice", "Smith", null, null);
+        when(contactRepository.findById(contact.getId())).thenReturn(Optional.of(contact));
+
+        contactService.deleteById(contact.getId());
+
+        verify(contactRepository).deleteById(contact.getId());
+    }
+
+    @Test
+    void deleteById_nonExistentId_throwsContactNotFoundException() {
+        UUID id = UUID.randomUUID();
+        when(contactRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> contactService.deleteById(id))
+                .isInstanceOf(ContactNotFoundException.class)
+                .hasMessageContaining(id.toString());
+
+        verify(contactRepository, never()).deleteById(any());
     }
 }

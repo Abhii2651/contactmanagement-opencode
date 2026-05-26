@@ -6,6 +6,7 @@ import com.example.contactmanagement3.contact.service.ContactService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,5 +44,11 @@ public class ContactController {
     @GetMapping
     public ResponseEntity<List<ContactResponse>> getAll() {
         return ResponseEntity.ok(contactService.findAll());
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteById(@PathVariable UUID id) {
+        contactService.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }
