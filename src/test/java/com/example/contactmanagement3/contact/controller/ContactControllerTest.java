@@ -170,6 +170,44 @@ class ContactControllerTest {
                 .andExpect(jsonPath("$.length()").value(0));
     }
 
+    // ── GET /api/contacts?firstName= ──────────
+
+    @Test
+    void searchByFirstName_returnsMatchingContacts() throws Exception {
+        ContactResponse alice = ContactResponse.builder()
+                .id(UUID.randomUUID()).firstName("Alice").lastName("Smith")
+                .phoneNumbers(List.of()).emails(List.of()).build();
+        ContactResponse alice2 = ContactResponse.builder()
+                .id(UUID.randomUUID()).firstName("Alice").lastName("Johnson")
+                .phoneNumbers(List.of()).emails(List.of()).build();
+
+        when(contactService.findByFirstName("Alice")).thenReturn(List.of(alice, alice2));
+
+        mockMvc.perform(get("/api/contacts?firstName=Alice"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].firstName").value("Alice"))
+                .andExpect(jsonPath("$[1].firstName").value("Alice"));
+    }
+
+    @Test
+    void searchByFirstName_noMatch_returns200Empty() throws Exception {
+        when(contactService.findByFirstName("Zzz")).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/contacts?firstName=Zzz"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void searchByFirstName_emptyParam_returns200Empty() throws Exception {
+        when(contactService.findByFirstName("")).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/contacts?firstName="))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
     // ── PATCH /api/contacts/{id} ──────────────
 
     @Test

@@ -51,6 +51,12 @@ public class ContactService {
                 .toList();
     }
 
+    public List<ContactResponse> findByFirstName(String firstName) {
+        return contactRepository.findByFirstName(firstName).stream()
+                .map(ContactResponse::from)
+                .toList();
+    }
+
     public ContactResponse update(UUID id, UpdateContactRequest request) {
         Contact existing = contactRepository.findById(id)
                 .orElseThrow(() -> new ContactNotFoundException(id));

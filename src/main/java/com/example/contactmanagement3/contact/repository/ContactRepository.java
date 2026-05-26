@@ -4,6 +4,7 @@ import com.example.contactmanagement3.contact.model.Contact;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,5 +25,14 @@ public class ContactRepository {
 
     public Collection<Contact> findAll() {
         return store.values();
+    }
+
+    public List<Contact> findByFirstName(String firstName) {
+        if (firstName == null || firstName.isBlank()) {
+            return List.of();
+        }
+        return store.values().stream()
+                .filter(c -> c.getFirstName().equalsIgnoreCase(firstName))
+                .toList();
     }
 }

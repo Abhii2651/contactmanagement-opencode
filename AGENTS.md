@@ -35,7 +35,7 @@ mvnw.cmd test -Dtest=ContactControllerTest
 ## Code layout
 
 - `src/main/java/com/example/contactmanagement3/contact/controller`: REST controller for contact endpoints.
-- `src/main/java/com/example/contactmanagement3/contact/service`: application service for create and read flows.
+- `src/main/java/com/example/contactmanagement3/contact/service`: application service for create, read, and update flows.
 - `src/main/java/com/example/contactmanagement3/contact/repository`: in-memory repository.
 - `src/main/java/com/example/contactmanagement3/contact/model`: domain model objects such as `Contact`, `PhoneNumber`, `Email`, and `Tag`.
 - `src/main/java/com/example/contactmanagement3/contact/dto`: request and response DTOs.
@@ -47,6 +47,7 @@ mvnw.cmd test -Dtest=ContactControllerTest
 - `POST /api/contacts`: create a contact.
 - `GET /api/contacts/{id}`: fetch a single contact by UUID.
 - `GET /api/contacts`: list all contacts.
+- `PATCH /api/contacts/{id}`: partially update a contact.
 
 ## Testing
 
@@ -61,3 +62,5 @@ mvnw.cmd test -Dtest=ContactControllerTest
 - Keep validation at the DTO and domain boundaries; current create flow relies on Jakarta Bean Validation plus domain guards.
 - If persistence requirements grow, `ContactRepository` is the seam to replace with a real data store.
 - Use `spring-boot-starter-webmvc` conventions for REST APIs; do not add the older `spring-boot-starter-web`.
+- PATCH update uses in-place mutation via Contact setters; UpdateContactRequest fields are nullable (null → preserve existing).
+- No Jakarta Bean Validation on UpdateContactRequest; domain rules enforced at the model setter level.

@@ -220,6 +220,38 @@ class ContactServiceTest {
         assertThat(result).isEmpty();
     }
 
+    // ── findByFirstName ────────────────────────
+
+    @Test
+    void findByFirstName_returnsMatchingContacts() {
+        Contact alice = Contact.create("Alice", "Smith", null, null);
+        Contact alice2 = Contact.create("Alice", "Johnson", null, null);
+        Contact bob = Contact.create("Bob", "Jones", null, null);
+        when(contactRepository.findByFirstName("Alice")).thenReturn(List.of(alice, alice2));
+
+        List<ContactResponse> result = contactService.findByFirstName("Alice");
+
+        assertThat(result).hasSize(2);
+        assertThat(result).extracting(ContactResponse::getFirstName)
+                .containsOnly("Alice");
+    }
+
+    @Test
+    void findByFirstName_noMatch_returnsEmptyList() {
+        when(contactRepository.findByFirstName("Zzz")).thenReturn(List.of());
+
+        List<ContactResponse> result = contactService.findByFirstName("Zzz");
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void findByFirstName_blankName_returnsEmptyList() {
+        List<ContactResponse> result = contactService.findByFirstName("  ");
+
+        assertThat(result).isEmpty();
+    }
+
     // ── update ────────────────────────────────
 
     @Test
