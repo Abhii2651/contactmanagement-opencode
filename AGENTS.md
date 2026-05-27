@@ -30,7 +30,6 @@ mvnw.cmd test -Dtest=ContactControllerTest
 - The app entrypoint is `com.example.contactmanagement3.Contactmanagement3Application`.
 - `application.properties` configures a PostgreSQL datasource (`contactdb`), Hibernate DDL auto-update, and SQL logging.
 - Persistence is via Spring Data JPA with `ContactRepository` extending `JpaRepository<Contact, UUID>` backed by PostgreSQL.
-- Added `spring-boot-starter-data-jpa` and `postgresql` runtime dependency.
 - Error responses are centralized in `config/GlobalExceptionHandler` and use Spring `ProblemDetail` for validation, bad-request, and not-found cases.
 
 ## Code layout
@@ -67,3 +66,4 @@ mvnw.cmd test -Dtest=ContactControllerTest
 - PATCH update uses in-place mutation via Contact setters; UpdateContactRequest fields are nullable (null → preserve existing).
 - No Jakarta Bean Validation on UpdateContactRequest; domain rules enforced at the model setter level.
 - DELETE flow: service looks up the contact by ID (throws `ContactNotFoundException` if missing), then delegates to `JpaRepository.deleteById()`.
+- `ContactService` methods `create`, `update`, and `deleteById` are `synchronized` for thread safety against concurrent access.
