@@ -1,13 +1,25 @@
 package com.example.contactmanagement3.contact.model;
 
-import java.util.Objects;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.util.UUID;
 
+@Entity
+@Table(name = "phone_numbers")
 public class PhoneNumber {
 
-    private final UUID id;
-    private final String value;
-    private final Tag tag;
+    @Id
+    private UUID id;
+
+    private String value;
+
+    @Enumerated(EnumType.STRING)
+    private Tag tag;
+
+    protected PhoneNumber() {}
 
     private PhoneNumber(UUID id, String value, Tag tag) {
         this.id = id;

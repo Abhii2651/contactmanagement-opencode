@@ -8,6 +8,7 @@ import com.example.contactmanagement3.contact.model.Contact;
 import com.example.contactmanagement3.contact.model.Email;
 import com.example.contactmanagement3.contact.model.PhoneNumber;
 import com.example.contactmanagement3.contact.repository.ContactRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +22,7 @@ public class ContactService {
 
     private final ContactRepository contactRepository;
 
+    @Transactional
     public ContactResponse create(CreateContactRequest request) {
         List<PhoneNumber> phoneNumbers = request.getPhoneNumbers() != null
                 ? request.getPhoneNumbers().stream()
@@ -52,11 +54,12 @@ public class ContactService {
     }
 
     public List<ContactResponse> findByFirstName(String firstName) {
-        return contactRepository.findByFirstName(firstName).stream()
+        return contactRepository.findByFirstNameIgnoreCase(firstName).stream()
                 .map(ContactResponse::from)
                 .toList();
     }
 
+    @Transactional
     public ContactResponse update(UUID id, UpdateContactRequest request) {
         Contact existing = contactRepository.findById(id)
                 .orElseThrow(() -> new ContactNotFoundException(id));

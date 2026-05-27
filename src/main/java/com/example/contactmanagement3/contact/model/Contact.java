@@ -1,18 +1,35 @@
 package com.example.contactmanagement3.contact.model;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
+@Entity
+@Table(name = "contacts")
 public class Contact {
 
-    private final UUID id;
+    @Id
+    private UUID id;
+
     private String firstName;
     private String lastName;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "contact_id")
     private List<PhoneNumber> phoneNumbers;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "contact_id")
     private List<Email> emails;
+
+   /s
 
     private Contact(UUID id, String firstName, String lastName,
                     List<PhoneNumber> phoneNumbers, List<Email> emails) {

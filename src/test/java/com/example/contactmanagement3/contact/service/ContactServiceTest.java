@@ -227,7 +227,7 @@ class ContactServiceTest {
         Contact alice = Contact.create("Alice", "Smith", null, null);
         Contact alice2 = Contact.create("Alice", "Johnson", null, null);
         Contact bob = Contact.create("Bob", "Jones", null, null);
-        when(contactRepository.findByFirstName("Alice")).thenReturn(List.of(alice, alice2));
+        when(contactRepository.findByFirstNameIgnoreCase("Alice")).thenReturn(List.of(alice, alice2));
 
         List<ContactResponse> result = contactService.findByFirstName("Alice");
 
@@ -238,7 +238,7 @@ class ContactServiceTest {
 
     @Test
     void findByFirstName_noMatch_returnsEmptyList() {
-        when(contactRepository.findByFirstName("Zzz")).thenReturn(List.of());
+        when(contactRepository.findByFirstNameIgnoreCase("Zzz")).thenReturn(List.of());
 
         List<ContactResponse> result = contactService.findByFirstName("Zzz");
 
@@ -247,6 +247,8 @@ class ContactServiceTest {
 
     @Test
     void findByFirstName_blankName_returnsEmptyList() {
+        when(contactRepository.findByFirstNameIgnoreCase("  ")).thenReturn(List.of());
+
         List<ContactResponse> result = contactService.findByFirstName("  ");
 
         assertThat(result).isEmpty();
