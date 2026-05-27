@@ -29,7 +29,7 @@ public class Contact {
     @JoinColumn(name = "contact_id")
     private List<Email> emails;
 
-   /s
+    protected Contact() {}
 
     private Contact(UUID id, String firstName, String lastName,
                     List<PhoneNumber> phoneNumbers, List<Email> emails) {
