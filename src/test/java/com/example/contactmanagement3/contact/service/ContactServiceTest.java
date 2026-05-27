@@ -42,9 +42,6 @@ class ContactServiceTest {
     @Mock
     private ContactRepository contactRepository;
 
-    @Captor
-    private ArgumentCaptor<Contact> contactCaptor;
-
     private ContactService contactService;
 
     @BeforeEach
@@ -78,8 +75,9 @@ class ContactServiceTest {
         assertThat(response.getPhoneNumbers().get(0).getValue()).isEqualTo("+1-555-0100");
         assertThat(response.getEmails().get(0).getValue()).isEqualTo("alice@example.com");
 
-        verify(contactRepository).save(contactCaptor.capture());
-        Contact saved = contactCaptor.getValue();
+        var captor = ArgumentCaptor.forClass(Contact.class);
+        verify(contactRepository).save(captor.capture());
+        Contact saved = captor.getValue();
         assertThat(saved.getId()).isEqualTo(response.getId());
     }
 
