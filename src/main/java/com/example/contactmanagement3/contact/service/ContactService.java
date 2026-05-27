@@ -23,7 +23,7 @@ public class ContactService {
     private final ContactRepository contactRepository;
 
     @Transactional
-    public ContactResponse create(CreateContactRequest request) {
+    public synchronized ContactResponse create(CreateContactRequest request) {
         List<PhoneNumber> phoneNumbers = request.getPhoneNumbers() != null
                 ? request.getPhoneNumbers().stream()
                 .map(pn -> PhoneNumber.of(pn.getValue(), pn.getTag()))
@@ -53,7 +53,8 @@ public class ContactService {
                 .toList();
     }
 
-    public void deleteById(UUID id) {
+    @Transactional
+    public synchronized void deleteById(UUID id) {
         Contact contact = contactRepository.findById(id)
                 .orElseThrow(() -> new ContactNotFoundException(id));
         contactRepository.deleteById(contact.getId());
@@ -66,7 +67,7 @@ public class ContactService {
     }
 
     @Transactional
-    public ContactResponse update(UUID id, UpdateContactRequest request) {
+    public synchronized ContactResponse update(UUID id, UpdateContactRequest request) {
         Contact existing = contactRepository.findById(id)
                 .orElseThrow(() -> new ContactNotFoundException(id));
 
