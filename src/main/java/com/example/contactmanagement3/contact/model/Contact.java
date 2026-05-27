@@ -1,18 +1,35 @@
 package com.example.contactmanagement3.contact.model;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
+@Entity
+@Table(name = "contacts")
 public class Contact {
 
-    private final UUID id;
-    private final String firstName;
-    private final String lastName;
-    private final List<PhoneNumber> phoneNumbers;
-    private final List<Email> emails;
+    @Id
+    private UUID id;
+
+    private String firstName;
+    private String lastName;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "contact_id")
+    private List<PhoneNumber> phoneNumbers;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "contact_id")
+    private List<Email> emails;
+
+    protected Contact() {}
 
     private Contact(UUID id, String firstName, String lastName,
                     List<PhoneNumber> phoneNumbers, List<Email> emails) {
@@ -54,5 +71,27 @@ public class Contact {
 
     public List<Email> getEmails() {
         return Collections.unmodifiableList(emails);
+    }
+
+    public void setFirstName(String firstName) {
+        if (firstName == null || firstName.isBlank()) {
+            throw new IllegalArgumentException("firstName must not be null or blank");
+        }
+        this.firstName = firstName;
+    }
+
+    public void setLastName(String lastName) {
+        if (lastName == null || lastName.isBlank()) {
+            throw new IllegalArgumentException("lastName must not be null or blank");
+        }
+        this.lastName = lastName;
+    }
+
+    public void setPhoneNumbers(List<PhoneNumber> phoneNumbers) {
+        this.phoneNumbers = new ArrayList<>(phoneNumbers != null ? phoneNumbers : Collections.emptyList());
+    }
+
+    public void setEmails(List<Email> emails) {
+        this.emails = new ArrayList<>(emails != null ? emails : Collections.emptyList());
     }
 }
