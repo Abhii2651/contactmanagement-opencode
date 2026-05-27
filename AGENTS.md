@@ -36,7 +36,7 @@ mvnw.cmd test -Dtest=ContactControllerTest
 ## Code layout
 
 - `src/main/java/com/example/contactmanagement3/contact/controller`: REST controller for contact endpoints.
-- `src/main/java/com/example/contactmanagement3/contact/service`: application service for create, read, and update flows.
+- `src/main/java/com/example/contactmanagement3/contact/service`: application service for create, read, update, and delete flows.
 - `src/main/java/com/example/contactmanagement3/contact/repository`: JPA repository.
 - `src/main/java/com/example/contactmanagement3/contact/model`: domain model objects such as `Contact`, `PhoneNumber`, `Email`, and `Tag`.
 - `src/main/java/com/example/contactmanagement3/contact/dto`: request and response DTOs.
@@ -49,6 +49,7 @@ mvnw.cmd test -Dtest=ContactControllerTest
 - `GET /api/contacts/{id}`: fetch a single contact by UUID.
 - `GET /api/contacts`: list all contacts.
 - `PATCH /api/contacts/{id}`: partially update a contact.
+- `DELETE /api/contacts/{id}`: delete a contact by UUID (returns `204 No Content`).
 
 ## Testing
 
@@ -65,3 +66,4 @@ mvnw.cmd test -Dtest=ContactControllerTest
 - Use `spring-boot-starter-webmvc` conventions for REST APIs; do not add the older `spring-boot-starter-web`.
 - PATCH update uses in-place mutation via Contact setters; UpdateContactRequest fields are nullable (null → preserve existing).
 - No Jakarta Bean Validation on UpdateContactRequest; domain rules enforced at the model setter level.
+- DELETE flow: service looks up the contact by ID (throws `ContactNotFoundException` if missing), then delegates to `JpaRepository.deleteById()`.
